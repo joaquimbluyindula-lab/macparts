@@ -263,23 +263,45 @@ function filterByModel(modelo, el) {
   title.textContent = `Peças para ${modelo}`;
   count.textContent = `${pecas.length} peça${pecas.length !== 1 ? 's' : ''} disponível${pecas.length !== 1 ? 'is' : ''}`;
 
-  grid.innerHTML = pecas.map(p => `
-    <div class="product-card" style="cursor:default;">
-      <div class="product-photo">
-        <div class="product-photo-placeholder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
-            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
-            <circle cx="12" cy="13" r="4"/>
-          </svg>
-          <span>foto do produto</span>
-        </div>
-      </div>
-      <span class="product-tag ${p.stock ? 'stock' : ''}">${p.stock ? 'Em stock' : 'Sob encomenda'}</span>
-      <h3>${p.nome}</h3>
-      <div class="product-price">${p.preco}</div>
-      <button class="btn-card" onclick="openOrcamento('${p.produto}')">Consultar</button>
-    </div>
-  `).join('');
+  grid.innerHTML = '';
+  pecas.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.style.cursor = 'default';
+
+    const photo = document.createElement('div');
+    photo.className = 'product-photo';
+
+    const placeholder = document.createElement('div');
+    placeholder.className = 'product-photo-placeholder';
+    placeholder.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>foto do produto</span>
+    `;
+    photo.appendChild(placeholder);
+
+    const tag = document.createElement('span');
+    tag.className = `product-tag ${p.stock ? 'stock' : ''}`;
+    tag.textContent = p.stock ? 'Em stock' : 'Sob encomenda';
+
+    const titleEl = document.createElement('h3');
+    titleEl.textContent = p.nome;
+
+    const price = document.createElement('div');
+    price.className = 'product-price';
+    price.textContent = p.preco;
+
+    const button = document.createElement('button');
+    button.className = 'btn-card';
+    button.textContent = 'Consultar';
+    button.addEventListener('click', () => openOrcamento(p.produto));
+
+    card.append(photo, tag, titleEl, price, button);
+    grid.appendChild(card);
+  });
 
   container.classList.add('visible');
   container.scrollIntoView({ behavior: 'smooth', block: 'start' });
